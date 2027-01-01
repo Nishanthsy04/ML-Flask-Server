@@ -1,41 +1,29 @@
-# ML-Flask-Server
+# Monsoon | India weather and rainfall
 
-ML-Flask-Server is a web application built with Flask that provides rainfall prediction for various Indian subdivisions using machine learning models.
+Choose one of 12 cities to see current conditions and a seven-day forecast from [Open-Meteo](https://open-meteo.com/). Weather is cached for ten minutes. Only preset city coordinates are sent to the provider. For commercial deployment check provider licensing.
 
-## Table of Contents
-- [Prerequisites](#prerequisites)
-- [Usage](#usage)
-- [Project Structure](#project-structure)
-- [Contributing](#contributing)
+Select a bar to compare the 1986-2015 regional monthly average with an experimental random forest estimate. Year and month alone cannot capture current storms. The training data ends in 2015 and the model has no verified future-year accuracy. The full 36-region form is at /regions.
 
+## Run locally
 
-## Prerequisites
-- Python (3.6 or higher)
-- Pip (Python package manager)
+Use a virtual environment with Python 3.9-3.11 and trusted model files only.
 
+```sh
+python -m pip install -r requirements.txt
+python -m unittest
+python -m flask --app app run --port 5002
+```
 
+Visit http://127.0.0.1:5002/. Forecasts need internet access. Historical charts and estimates work offline.
 
+## Project structure
 
-## Install project dependencies:
-sh
-pip install -r requirements.txt
-Run the Flask application:
-sh
-python app.py
-Access the application in your web browser at http://localhost:5000.
-
-## Usage
-    Open the web application in your browser.
-    Select the desired Month, Year, and Subdivision for which you want to predict rainfall.
-    Click the "Predict" button to get the rainfall prediction for the selected criteria.
-
-## Project Structure
-
-    app.py: The Flask application that serves as the backend.
-    models/: Directory containing trained machine learning models for each subdivision.
-    rainfall_data.csv: Input data file containing historical rainfall data.
-    templates/: HTML templates for rendering web pages.
-    static/: Static files (CSS, JavaScript, etc.) for the web application.
+- app.py serves the dashboard, regional form and JSON endpoints.
+- weather.py maps cities to subdivisions, aggregates CSV data and caches forecasts.
+- templates/dashboard.html and static/monsoon.* provide the interface.
+- models/ contains the existing regional estimators.
+- make_model.py is the original training script. It requires pandas and overwrites existing models when run.
+- test_app.py and test_weather.py cover form validation, regional mappings, forecast outages and simulated predictions.
 
 ## Contributing
 

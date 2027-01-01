@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monsoon / India weather</title>
+<link rel="stylesheet" href="/static/monsoon.css">
+<header><strong><span>◒</span> Monsoon</strong><small>INDIA WEATHER</small>
+<select id="city" aria-label="Choose city">{% for name in cities %}<option>{{ name }}</option>{% endfor %}</select>
+<button id="refresh" aria-label="Refresh forecast">↻</button></header>
+<main>
+<section class="sky">
+<svg viewBox="0 0 800 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="623" cy="126" r="76" fill="#ffd48b"/>
+<path fill="#759fa5" d="M0 225L161 127 280 187 416 115 524 171 595 146 683 183 800 89V320H0Z"/>
+<path fill="#397780" d="M0 228Q180 130 366 218T800 145V320H0Z"/>
+<path fill="#165060" d="M0 186Q150 139 362 234T800 193V320H0Z"/>
+<path fill="#0a3446" d="M0 201Q230 287 458 272T800 231V320H0Z"/>
+</svg>
+<div class="content"><h1 id="place"></h1>
+<div id="now" aria-live="polite"></div><div id="metrics"></div></div>
+</section>
+<div class="columns">
+<section class="panel"><h2>Seven-day outlook</h2>
+<p id="summary"></p><div id="days"></div>
+<small>Peak rain chance · Daily total · Low / high</small></section>
+<section class="panel">
+<h2>Rainfall by month</h2>
+<p id="region"></p>
+<div id="chart"></div>
+<p id="average" aria-live="polite"></p>
+<hr>
+<h3>Explore the regional model</h3>
+<p>Experimental monthly estimate from historical data through 2015. Accuracy on future years is unverified.</p>
+<form id="model"><select id="month" aria-label="Month"></select>
+<input id="year" aria-label="Year" type="number" min="1000" max="9999" required>
+<button>Estimate</button></form>
+<output id="result" aria-live="polite"></output>
+<a href="/regions">Explore all 36 regions →</a>
+</section></div>
+<footer>Forecast data by <a href="https://open-meteo.com/">Open-Meteo</a> · Times in IST · Refreshes every 10 minutes</footer>
+</main>
+<script id="locations" type="application/json">{{ cities|tojson }}</script>
+<script src="/static/monsoon.js"></script>
+</html>

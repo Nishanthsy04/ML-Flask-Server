@@ -1,11 +1,11 @@
 from flask import render_template, Flask, request
-from flask_cors import CORS
+
 import pickle
 from functools import lru_cache
 from pathlib import Path
 
 app = Flask(__name__)
-CORS(app, origins="*")
+
 
 
 
@@ -20,7 +20,36 @@ def load_model(subdivision):
         return pickle.load(model_file)
 
 
-@app.route("/", methods=["GET", "POST"])
+from weather import CITIES, normals, forecast
+
+
+@app.get("/")
+def dashboard():
+    cities = {city: {"region": region, "averages": normals(region)}
+              for city, (_, _, region) in CITIES.items()}
+    return render_template("dashboard.html", cities=cities)
+
+
+@app.get("/api/weather/<city>")
+def city_weather(city):
+    if city not in CITIES:
+        return {"error": "Unknown city"}, 404
+    try:
+        return forecast(city)
+    except (OSError, ValueError):
+        return {"error": "Forecast unavailable"}, 503
+
+
+@app.get("/api/estimate/<city>/<int:month>/<int:year>")
+def estimate(city, month, year):
+    if city not in CITIES or not 1 <= month <= 12 or not 1000 <= year <= 9999:
+        return {"error": "Invalid location or date"}, 400
+    model = load_model(CITIES[city][2])
+    return {"mm": round(float(model.predict([[year, month]])[0]), 2)}
+
+
+@app.get("/regions")
+@app.post("/")
 def home():
     if request.method == "GET":
         return render_template("index.html", subdivisions=subdivisions)
