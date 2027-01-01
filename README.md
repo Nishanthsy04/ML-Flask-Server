@@ -45,3 +45,8 @@ Access the application in your web browser at http://localhost:5000.
     Make your changes and commit them.
     Push your changes to your fork.
     Open a pull request to the main branch of this repository.
+
+
+## Test the prediction form
+
+Run `python -m unittest -v test_app` with Flask and Flask-Cors installed. The tests use a simulated predictor to verify input validation, feature order and result formatting. They do not measure forecast accuracy.
