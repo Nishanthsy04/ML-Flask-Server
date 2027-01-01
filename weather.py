@@ -43,7 +43,8 @@ def fetch(city, interval):
     query = urlencode(dict(
         latitude=lat, longitude=lon, timezone="Asia/Kolkata",
         current="temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,apparent_temperature",
-        daily="temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code",
+        hourly="temperature_2m,precipitation_probability,precipitation",
+        daily="sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code",
         forecast_days=7))
     with urlopen("https://api.open-meteo.com/v1/forecast?" + query, timeout=9) as response:
         return json.load(response)

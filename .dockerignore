@@ -1,0 +1,4 @@
+models/
+.git/
+static/
+__pycache__/

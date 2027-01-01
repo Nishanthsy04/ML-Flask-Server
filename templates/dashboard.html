@@ -1,44 +1,54 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monsoon / India weather</title>
-<link rel="stylesheet" href="/static/monsoon.css">
-<header><strong><span>◒</span> Monsoon</strong><small>INDIA WEATHER</small>
-<select id="city" aria-label="Choose city">{% for name in cities %}<option>{{ name }}</option>{% endfor %}</select>
-<button id="refresh" aria-label="Refresh forecast">↻</button></header>
+<title>Rainatlas · {{ 'Regional explorer' if regional else 'India weather' }}</title>
+<link rel="stylesheet" href="/atlas.css">
+<script defer src="/atlas.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#123754"/><path d="M20 6Q-1 30 20 34Q41 30 20 6" fill="#8be5ce"/><path d="M12 25Q19 15 28 22" stroke="#123754" stroke-width="3" fill="none"/></svg>Rainatlas</a>
+<nav><a href="/" {{ 'aria-current=page' if not regional }}>Forecast</a><a href="/regions" {{ 'aria-current=page' if regional }}>Regions</a></nav>
+<button id="units" {{ 'hidden' if regional }}>°C / °F</button>
+</header>
 <main>
-<section class="sky">
-<svg viewBox="0 0 800 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-<circle cx="623" cy="126" r="76" fill="#ffd48b"/>
-<path fill="#759fa5" d="M0 225L161 127 280 187 416 115 524 171 595 146 683 183 800 89V320H0Z"/>
-<path fill="#397780" d="M0 228Q180 130 366 218T800 145V320H0Z"/>
-<path fill="#165060" d="M0 186Q150 139 362 234T800 193V320H0Z"/>
-<path fill="#0a3446" d="M0 201Q230 287 458 272T800 231V320H0Z"/>
-</svg>
-<div class="content"><h1 id="place"></h1>
-<div id="now" aria-live="polite"></div><div id="metrics"></div></div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if prediction %}<p>{{ prediction.region }} · {{ prediction.month }}/{{ prediction.year }} · {{ prediction.mm }} mm</p>{% endif %}
+{% if not regional %}
+<div class="line toolbar"><button id="city" class="pick"></button><button id="save" aria-label="Save city">☆ Save</button><button id="refresh" aria-label="Refresh weather">↻</button></div>
+<div id="saved"></div>
+<section class="hero">
+<div class="scene" aria-hidden="true"><div class="sun"></div><div class="cloud"><i></i><i></i><i></i></div><div class="rain"></div></div>
+<div class="front"><small id="stamp">LOCAL WEATHER</small><h1 id="temp">—</h1><div id="condition" aria-live="polite">Checking conditions…</div></div>
+<div class="stats" id="metrics"></div>
 </section>
-<div class="columns">
-<section class="panel"><h2>Seven-day outlook</h2>
-<p id="summary"></p><div id="days"></div>
-<small>Peak rain chance · Daily total · Low / high</small></section>
-<section class="panel">
-<h2>Rainfall by month</h2>
-<p id="region"></p>
-<div id="chart"></div>
-<p id="average" aria-live="polite"></p>
-<hr>
-<h3>Explore the regional model</h3>
-<p>Experimental monthly estimate from historical data through 2015. Accuracy on future years is unverified.</p>
-<form id="model"><select id="month" aria-label="Month"></select>
-<input id="year" aria-label="Year" type="number" min="1000" max="9999" required>
-<button>Estimate</button></form>
+<section class="card"><div class="line"><h2>Next 12 hours</h2><small>IST</small></div><p id="window"></p><div id="hours"></div></section>
+<div class="grid">
+<section class="card"><h2>Seven-day outlook</h2><p>Peak chance of precipitation, total and temperature range.</p><div id="days"></div></section>
+<section class="card"><small>REGIONAL HISTORY</small><h2 id="local"></h2><p id="usual"></p><div id="mini" class="bars"></div><a class="primary" id="explore" href="/regions">Explore all 36 regions →</a></section>
+</div>
+{% else %}
+<section class="hero intro"><div class="scene" aria-hidden="true"><div class="sun"></div><div class="cloud"><i></i><i></i><i></i></div></div><div class="front"><small>INDIA / 36 SUBDIVISIONS</small><h1>Rainfall atlas</h1><p>Compare seasonal patterns across India and find the wettest months for each region.</p></div></section>
+<section class="card">
+<div class="filters"><label>Region<button id="region" class="pick"></button></label><label>Compare with<button id="compare" class="pick"></button></label></div>
+<div class="line"><h2>Monthly rainfall</h2><small>1986–2015 · mm</small></div>
+<p>Choose a month to see the difference between these regional averages.</p>
+<div id="legend"></div><div id="chart" class="bars"></div>
+<div id="insight" aria-live="polite"></div><p id="peak"></p>
+</section>
+<div class="grid">
+<section class="card"><small>EXPERIMENTAL</small><h2>Model comparison</h2>
+<p id="target"></p>
+<form id="estimate"><label>Month<select id="month"></select></label><label>Year<input type="number" id="year" required min="1901" max="9999"></label><button class="primary">Estimate</button></form>
 <output id="result" aria-live="polite"></output>
-<a href="/regions">Explore all 36 regions →</a>
-</section></div>
-<footer>Forecast data by <a href="https://open-meteo.com/">Open-Meteo</a> · Times in IST · Refreshes every 10 minutes</footer>
+<p>Trained on records through 2015. For a given region and month, all later years return the same estimate. Use the forecast for upcoming rain.</p></section>
+<section class="card"><h2>Rank all regions</h2><p id="ranking"></p><div id="rank"></div><button id="download">Download monthly averages ↓</button></section>
+</div>
+{% endif %}
+<footer>Rainatlas · Historical averages exclude missing readings. {% if not regional %}Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · Updates every 10 minutes.{% endif %}</footer>
 </main>
-<script id="locations" type="application/json">{{ cities|tojson }}</script>
-<script src="/static/monsoon.js"></script>
-</html>
+<dialog id="picker"><div class="line"><h2 id="prompt"></h2><button id="close" aria-label="Close">×</button></div><input id="search" type="search" aria-label="Filter options" placeholder="Type to search…"><div id="options"></div></dialog>
+<script id="data" type="application/json">{{ dict(cities=cities,regions=regions)|tojson }}</script>
+</body></html>
