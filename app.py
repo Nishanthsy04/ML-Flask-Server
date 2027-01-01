@@ -1,33 +1,41 @@
-from flask import render_template, Flask, request
-
-import pickle
-from functools import lru_cache
+import json
 from pathlib import Path
 
-app = Flask(__name__)
-
-
-
-
-# Load models for each city
-subdivisions = ['ANDAMAN & NICOBAR ISLANDS', 'ARUNACHAL PRADESH', 'ASSAM & MEGHALAYA', 'BIHAR', 'CHHATTISGARH', 'COASTAL ANDHRA PRADESH', 'COASTAL KARNATAKA', 'EAST MADHYA PRADESH', 'EAST RAJASTHAN', 'EAST UTTAR PRADESH', 'GANGETIC WEST BENGAL', 'GUJARAT REGION', 'HARYANA DELHI & CHANDIGARH', 'HIMACHAL PRADESH', 'JAMMU & KASHMIR', 'JHARKHAND', 'KERALA', 'KONKAN & GOA', 'LAKSHADWEEP', 'MADHYA MAHARASHTRA', 'MATATHWADA', 'NAGA MANI MIZO TRIPURA', 'NORTH INTERIOR KARNATAKA', 'ORISSA', 'PUNJAB', 'RAYALSEEMA', 'SAURASHTRA & KUTCH', 'SOUTH INTERIOR KARNATAKA', 'SUB HIMALAYAN WEST BENGAL & SIKKIM', 'TAMIL NADU', 'TELANGANA', 'UTTARAKHAND', 'VIDARBHA', 'WEST MADHYA PRADESH', 'WEST RAJASTHAN', 'WEST UTTAR PRADESH']
-
-
-@lru_cache(maxsize=4)
-def load_model(subdivision):
-    path = Path(__file__).parent / "models" / f"{subdivision}.pkl"
-    with path.open("rb") as model_file:
-        return pickle.load(model_file)
-
-
+from flask import Flask, render_template, request
 from weather import CITIES, normals, forecast
+
+app = Flask(__name__, static_folder="public", static_url_path="")
+TABLE = json.loads(Path(__file__).with_name("estimates.json").read_text())
+subdivisions = list(TABLE)
+
+
+class RegionalModel:
+    def __init__(self, region):
+        self.values = TABLE[region]
+
+    def predict(self, samples):
+        return [self.values[(min(2015, max(1901, y)) - 1901) * 12 + m - 1]
+                for y, m in samples]
+
+
+def load_model(region):
+    return RegionalModel(region)
+
+
+def page(regional=False, **context):
+    return render_template("dashboard.html", regional=regional,
+                           cities={k: v[2] for k, v in CITIES.items()},
+                           regions={r: normals(r) for r in subdivisions}, **context)
 
 
 @app.get("/")
 def dashboard():
-    cities = {city: {"region": region, "averages": normals(region)}
-              for city, (_, _, region) in CITIES.items()}
-    return render_template("dashboard.html", cities=cities)
+    return page()
+
+
+@app.get("/regions")
+def regions():
+    return page(True)
 
 
 @app.get("/api/weather/<city>")
@@ -48,30 +56,25 @@ def estimate(city, month, year):
     return {"mm": round(float(model.predict([[year, month]])[0]), 2)}
 
 
-@app.get("/regions")
 @app.post("/")
-def home():
-    if request.method == "GET":
-        return render_template("index.html", subdivisions=subdivisions)
-
+@app.post("/regions")
+def predict():
     month = request.form.get("Month", "")
     year = request.form.get("Year", "")
-    subdivision = request.form.get("Subdivision")
+    region = request.form.get("Subdivision")
     if not (month.isdecimal() and len(month) <= 2 and 1 <= int(month) <= 12):
-        error = "Enter a month from 1 to 12."
+        error = "Choose a month from January to December."
     elif not (len(year) == 4 and year.isdecimal() and int(year) >= 1000):
-        error = "Enter a four-digit year from 1000 to 9999."
-    elif subdivision not in subdivisions:
-        error = "Choose a subdivision from the list."
+        error = "Enter a four-digit year."
+    elif region not in subdivisions:
+        error = "Choose a region from the list."
     else:
-        model = load_model(subdivision)
-        prediction = model.predict([[int(year), int(month)]])[0]
-        return render_template(
-            "result.html", Month=int(month), Year=int(year),
-            subdivision=subdivision, res=round(prediction, 2)
-        )
-
-    return render_template("index.html", subdivisions=subdivisions, error=error), 400
+        value = load_model(region).predict([[int(year), int(month)]])[0]
+        data = dict(mm=round(float(value), 2), region=region, year=int(year), month=int(month))
+        if request.accept_mimetypes.best == "application/json":
+            return data
+        return page(True, prediction=data)
+    return page(True, error=error), 400
 
 
 if __name__ == "__main__":

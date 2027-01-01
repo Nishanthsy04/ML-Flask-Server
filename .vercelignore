@@ -1,0 +1,7 @@
+models/
+*.pkl
+requirements-training.txt
+export_models.py
+make_model.py
+static/
+test_*.py
