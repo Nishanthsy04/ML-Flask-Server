@@ -78,6 +78,7 @@ def predict():
 
 
 
+@app.get("/api/air")
 @app.get("/api/point")
 def point_weather():
     import time
@@ -86,6 +87,9 @@ def point_weather():
     if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
         return {"error": "Invalid coordinates"}, 400
     try:
+        if request.path == "/api/air":
+            from weather import air
+            return air(round(lat, 4), round(lon, 4), int(time.time() // 600))
         return point(round(lat, 4), round(lon, 4), int(time.time() // 600))
     except (OSError, ValueError):
         return {"error": "Weather unavailable"}, 503
