@@ -102,3 +102,9 @@ h2{font-size:19px}.line small{font-size:10px}.card,.hero{border-radius:19px}}
 .scene.clear .cloud{display:none}
 .scene.clear .sun{right:20%}
 @media(max-width:380px){.intro .scene{transform:scale(.27);top:4px}.intro h1{font-size:26px}#city{font-size:14px}}
+
+#world{margin:16px 0 6px}
+#world input{flex:1 1 160px;font-weight:400}
+#matches button{font-size:14px;margin:4px;text-align:left}
+#city{overflow-wrap:anywhere}
+#zone{text-align:right;overflow-wrap:anywhere}

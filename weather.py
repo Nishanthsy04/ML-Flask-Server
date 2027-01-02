@@ -40,8 +40,13 @@ def forecast(city):
 @lru_cache(maxsize=24)
 def fetch(city, interval):
     lat, lon, _ = CITIES[city]
+    return point(lat, lon, interval)
+
+
+@lru_cache(maxsize=96)
+def point(lat, lon, interval):
     query = urlencode(dict(
-        latitude=lat, longitude=lon, timezone="Asia/Kolkata",
+        latitude=lat, longitude=lon, timezone="auto",
         current="temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,apparent_temperature",
         hourly="temperature_2m,precipitation_probability,precipitation",
         daily="sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code",

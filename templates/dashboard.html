@@ -19,15 +19,18 @@
 {% if not regional %}
 <div class="line toolbar"><button id="city" class="pick"></button><button id="save" aria-label="Save city">☆ Save</button><button id="refresh" aria-label="Refresh weather">↻</button></div>
 <div id="saved"></div>
+<form id="world"><input type="search" required minlength="2" maxlength="80" aria-label="Worldwide location" placeholder="Search worldwide, e.g. Osaka"><button class="primary">Search</button></form>
+<div id="matches" aria-live="polite"></div>
+<small>Location search · GeoNames via Open-Meteo</small>
 <section class="hero">
 <div class="scene" aria-hidden="true"><div class="sun"></div><div class="cloud"><i></i><i></i><i></i></div><div class="rain"></div></div>
 <div class="front"><small id="stamp">LOCAL WEATHER</small><h1 id="temp">—</h1><div id="condition" aria-live="polite">Checking conditions…</div></div>
 <div class="stats" id="metrics"></div>
 </section>
-<section class="card"><div class="line"><h2>Next 12 hours</h2><small>IST</small></div><p id="window"></p><div id="hours"></div></section>
+<section class="card"><div class="line"><h2>Next 12 hours</h2><small id="zone">Local time</small></div><p id="window"></p><div id="hours"></div></section>
 <div class="grid">
-<section class="card"><h2>Seven-day outlook</h2><p>Peak chance of precipitation, total and temperature range.</p><div id="days"></div></section>
-<section class="card"><small>REGIONAL HISTORY</small><h2 id="local"></h2><p id="usual"></p><div id="mini" class="bars"></div><a class="primary" id="explore" href="/regions">Explore all 36 regions →</a></section>
+<section class="card" id="week"><h2>Seven-day outlook</h2><p>Peak chance of precipitation, total and temperature range.</p><div id="days"></div></section>
+<section class="card" id="history"><small>REGIONAL HISTORY</small><h2 id="local"></h2><p id="usual"></p><div id="mini" class="bars"></div><a class="primary" id="explore" href="/regions">Explore all 36 regions →</a></section>
 </div>
 {% else %}
 <section class="hero intro"><div class="scene" aria-hidden="true"><div class="sun"></div><div class="cloud"><i></i><i></i><i></i></div></div><div class="front"><small>INDIA / 36 SUBDIVISIONS</small><h1>Rainfall atlas</h1><p>Compare seasonal patterns across India and find the wettest months for each region.</p></div></section>
@@ -50,5 +53,5 @@
 <footer>Rainatlas · Historical averages exclude missing readings. {% if not regional %}Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · Updates every 10 minutes.{% endif %}</footer>
 </main>
 <dialog id="picker"><div class="line"><h2 id="prompt"></h2><button id="close" aria-label="Close">×</button></div><input id="search" type="search" aria-label="Filter options" placeholder="Type to search…"><div id="options"></div></dialog>
-<script id="data" type="application/json">{{ dict(cities=cities,regions=regions)|tojson }}</script>
+<script id="data" type="application/json">{{ dict(coords=coords,cities=cities,regions=regions)|tojson }}</script>
 </body></html>
