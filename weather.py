@@ -53,3 +53,12 @@ def point(lat, lon, interval):
         forecast_days=7))
     with urlopen("https://api.open-meteo.com/v1/forecast?" + query, timeout=9) as response:
         return json.load(response)
+
+
+@lru_cache(maxsize=96)
+def air(lat, lon, interval):
+    params = urlencode(dict(latitude=lat, longitude=lon, timezone="auto",
+                            current="us_aqi,pm2_5,pm10"))
+    url = "https://air-quality-api.open-meteo.com/v1/air-quality?" + params
+    with urlopen(url, timeout=9) as response:
+        return json.load(response)

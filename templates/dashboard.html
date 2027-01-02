@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/leaflet/leaflet.css">
 <script defer src="/leaflet/leaflet.js"></script>
 <script defer src="/map.js"></script>
+<script defer src="/air.js"></script>
 {% endif %}
 <script defer src="/atlas.js"></script>
 </head>
@@ -33,6 +34,9 @@
 <div class="stats" id="metrics"></div>
 </section>
 <section class="card"><div class="line"><h2>Next 12 hours</h2><small id="zone">Local time</small></div><p id="window"></p><div id="hours"></div></section>
+<section class="card"><div class="line"><h2>Air quality</h2><small>US AQI</small></div>
+<p id="air" aria-live="polite">Loading air quality…</p>
+<small>Modelled · CAMS via <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a></small></section>
 <details class="card" id="geography">
 <summary>Weather map · Explore any location</summary>
 <p>Tap land to load its forecast above. The marker shows current temperature. Map tiles load from OpenStreetMap when opened.</p>
