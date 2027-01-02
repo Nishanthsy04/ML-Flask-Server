@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const {cities, regions} = JSON.parse($("data").textContent);
+const {cities, regions, coords} = JSON.parse($("data").textContent);
 const names = Object.keys(regions);
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const ist = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"numeric"});
@@ -145,9 +145,40 @@ function forecast(){
     save("favorites",favorites.join("|"));
     pins();
   };
-  function choose(v){
+  let locationPoint;
+  const search=$("world");
+  let searchId=0;
+  search.onsubmit=async event=>{
+    event.preventDefault();
+    const id=++searchId;
+    text("matches","Searching…");
+    try{
+      const response=await fetch("/api/search?q="+encodeURIComponent(search.querySelector("input").value.trim()));
+      if(!response.ok) throw Error();
+      const {results}=await response.json();
+      if(id!==searchId) return;
+      $("matches").replaceChildren(...results.map(r=>{
+        const name=[r.name,r.admin1,r.country].filter(Boolean).join(", ");
+        const option=node("button",name);
+        option.onclick=()=>{
+          search.reset();
+          choose(name,[r.latitude,r.longitude]);
+        };
+        return option;
+      }));
+      if(!results.length) text("matches","No matches. Try another spelling.");
+    }catch{if(id===searchId) text("matches","Search unavailable. Try the city menu.");}
+  };
+  function choose(v,point){
+    searchId++;
+    text("matches","");
+    locationPoint=point||coords[v];
+    $("save").hidden=Boolean(point);
+    $("history").hidden=Boolean(point);
+    $("week").style.gridColumn=point?"1/-1":"";
+    window.dispatchEvent(new CustomEvent("place",{detail:{name:v,point:locationPoint}}));
     city=v;
-    save("city",city);
+    if(!point) save("city",city);
     text("city",city);
     pins();
     const region=cities[city];
@@ -157,7 +188,7 @@ function forecast(){
       bars("mini",[region],i,preview);
       $("explore").href="/regions?"+new URLSearchParams({region,month:months[i]});
     }
-    preview(currentMonth-1);
+    if(!point) preview(currentMonth-1);
     data=null;
     for(const id of ["hours","days","metrics","window","temp","stamp"]) text(id,"");
     text("condition","Checking conditions…");
@@ -173,7 +204,8 @@ function forecast(){
   function render(){
     const {current:c,daily:d,hourly:h}=data;
     text("temp",temp(c.temperature_2m)+unit());
-    text("stamp",c.time.replace("T"," · ")+" IST");
+    text("stamp",c.time.replace("T"," · ")+" "+data.timezone_abbreviation);
+    text("zone",data.timezone.replaceAll("_"," "));
     const code=c.weather_code;
     const scene=document.querySelector(".scene");
     scene.classList.toggle("night",c.time<d.sunrise[0] || c.time>=d.sunset[0]);
@@ -214,7 +246,7 @@ function forecast(){
     const ticket=++sequence;
     text("refresh","…");
     try{
-      const response=await fetch("/api/weather/"+city);
+      const response=await fetch(choices.includes(city)?"/api/weather/"+city:"/api/point?"+new URLSearchParams({lat:locationPoint[0],lon:locationPoint[1]}));
       if(!response.ok) throw Error();
       const next=await response.json();
       if(ticket!==sequence) return;
