@@ -61,6 +61,9 @@
 <label>Explore a year <input type="range" id="cursor" min="1901" max="2015" value="2015"></label>
 <output id="anomaly"></output></section>
 
+<section class="card"><small>BACKTEST / 2001–2015</small><h2>How well did the methods perform?</h2>
+<p id="scores"></p><div id="metricsTable"></div>
+<p>Lower errors are better. Each five-year test used only earlier records for training. These scores cover all months in the selected region and evaluate fresh models, not the saved estimates below.</p></section>
 <div class="grid">
 <section class="card"><small>EXPERIMENTAL</small><h2>Model comparison</h2>
 <p id="target"></p>
@@ -73,5 +76,5 @@
 <footer>Rainatlas · Historical averages exclude missing readings. {% if not regional %}Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · Updates every 10 minutes.{% endif %}</footer>
 </main>
 <dialog id="picker"><div class="line"><h2 id="prompt"></h2><button id="close" aria-label="Close">×</button></div><input id="search" type="search" aria-label="Filter options" placeholder="Type to search…"><div id="options"></div></dialog>
-<script id="data" type="application/json">{{ dict(coords=coords,cities=cities,regions=regions)|tojson }}</script>
+<script id="data" type="application/json">{{ dict(report=report,coords=coords,cities=cities,regions=regions)|tojson }}</script>
 </body></html>

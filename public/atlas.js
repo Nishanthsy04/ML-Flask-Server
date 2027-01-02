@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const {cities, regions, coords} = JSON.parse($("data").textContent);
+const {cities, regions, coords, report} = JSON.parse($("data").textContent);
 const names = Object.keys(regions);
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const ist = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"numeric"});
@@ -92,6 +92,14 @@ function explorer(){
     text("insight",months[index]+" · "+title(region)+" "+a+" mm vs "+title(compare)+" "+b+" mm. Difference: "+Math.abs(a-b).toFixed(1)+" mm.");
     const peak=Math.max(...regions[region]);
     text("peak",title(region)+" typically peaks in "+months[regions[region].indexOf(peak)]+" at "+peak+" mm.");
+    const scores=report[region];
+    text("scores",title(region)+" · "+scores.monthly.n+" held-out months · Errors in millimetres");
+    $("metricsTable").replaceChildren(...[["Method","MAE","RMSE","R²"],
+      ...Object.entries(scores).map(([k,s])=>[k==="monthly"?"Monthly mean":"Forest",s.mae,s.rmse,s.r2])].map(values=>{
+        const row=node("div","","row");
+        row.append(...values.map(v=>node("span",v)));
+        return row;
+      }));
     text("target","Compare a model estimate for "+title(region)+" with its historical monthly average.");
     $("month").value=index;
     text("ranking",months[index]+" · Wettest first. Select a region to view it above.");

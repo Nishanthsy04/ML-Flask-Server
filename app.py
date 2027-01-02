@@ -7,6 +7,7 @@ from weather import CITIES, normals, forecast, point
 app = Flask(__name__, static_folder="public", static_url_path="")
 TABLE = json.loads(Path(__file__).with_name("estimates.json").read_text())
 subdivisions = list(TABLE)
+REPORT = json.loads(Path(__file__).with_name("evaluation.json").read_text())
 
 
 class RegionalModel:
@@ -23,7 +24,7 @@ def load_model(region):
 
 
 def page(regional=False, **context):
-    return render_template("dashboard.html", regional=regional,
+    return render_template("dashboard.html", regional=regional, report=REPORT["regions"] if regional else {},
                            coords={k: v[:2] for k,v in CITIES.items()}, cities={k: v[2] for k, v in CITIES.items()},
                            regions={r: normals(r) for r in subdivisions}, **context)
 
