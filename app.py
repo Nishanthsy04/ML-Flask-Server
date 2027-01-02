@@ -33,6 +33,15 @@ def dashboard():
     return page()
 
 
+@app.get("/api/history")
+def history():
+    from weather import observations
+    region = request.args.get("region")
+    if region not in TABLE:
+        return {"error": "Unknown subdivision"}, 404
+    return {"years": observations()[region]}
+
+
 @app.get("/regions")
 def regions():
     return page(True)
