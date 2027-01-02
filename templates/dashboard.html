@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rainatlas · {{ 'Regional explorer' if regional else 'India weather' }}</title>
 <link rel="stylesheet" href="/atlas.css">
+{% if not regional %}
+<link rel="stylesheet" href="/leaflet/leaflet.css">
+<script defer src="/leaflet/leaflet.js"></script>
+<script defer src="/map.js"></script>
+{% endif %}
 <script defer src="/atlas.js"></script>
 </head>
 <body>
@@ -28,6 +33,11 @@
 <div class="stats" id="metrics"></div>
 </section>
 <section class="card"><div class="line"><h2>Next 12 hours</h2><small id="zone">Local time</small></div><p id="window"></p><div id="hours"></div></section>
+<details class="card" id="geography">
+<summary>Weather map · Explore any location</summary>
+<p>Tap land to load its forecast above. The marker shows current temperature. Map tiles load from OpenStreetMap when opened.</p>
+<div id="map" aria-label="Interactive weather map"></div><p id="mapStatus" aria-live="polite"></p>
+</details>
 <div class="grid">
 <section class="card" id="week"><h2>Seven-day outlook</h2><p>Peak chance of precipitation, total and temperature range.</p><div id="days"></div></section>
 <section class="card" id="history"><small>REGIONAL HISTORY</small><h2 id="local"></h2><p id="usual"></p><div id="mini" class="bars"></div><a class="primary" id="explore" href="/regions">Explore all 36 regions →</a></section>

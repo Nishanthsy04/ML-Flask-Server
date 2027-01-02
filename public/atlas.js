@@ -194,6 +194,9 @@ function forecast(){
     text("condition","Checking conditions…");
     update();
   }
+  window.addEventListener("mapPick",({detail:[lat,lon]})=>{
+    choose(lat.toFixed(2)+"°, "+lon.toFixed(2)+"°",[lat,lon]);
+  });
   picker("city","Choose a city",choices,()=>city,choose);
   $("units").onclick=()=>{
     fahrenheit=!fahrenheit;
@@ -204,6 +207,7 @@ function forecast(){
   function render(){
     const {current:c,daily:d,hourly:h}=data;
     text("temp",temp(c.temperature_2m)+unit());
+    window.dispatchEvent(new CustomEvent("reading",{detail:$("temp").textContent}));
     text("stamp",c.time.replace("T"," · ")+" "+data.timezone_abbreviation);
     text("zone",data.timezone.replaceAll("_"," "));
     const code=c.weather_code;
