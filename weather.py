@@ -24,6 +24,18 @@ CITIES = {
 }
 
 
+@lru_cache(maxsize=1)
+def observations():
+    series = {}
+    with Path(__file__).with_name("rainfall_data.csv").open() as source:
+        for row in csv.DictReader(source):
+            year = int(row["YEAR"])
+            values = [float(row[m]) if row[m] not in ("", "NA") else None
+                      for m in "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()]
+            series.setdefault(row["SUBDIVISION"], {})[year] = values
+    return series
+
+
 @lru_cache(maxsize=36)
 def normals(region):
     with Path(__file__).with_name("rainfall_data.csv").open() as source:

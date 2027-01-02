@@ -11,6 +11,7 @@
 <script defer src="/map.js"></script>
 <script defer src="/air.js"></script>
 {% endif %}
+{% if regional %}<script defer src="/history.js"></script>{% endif %}
 <script defer src="/atlas.js"></script>
 </head>
 <body>
@@ -55,6 +56,11 @@
 <div id="legend"></div><div id="chart" class="bars"></div>
 <div id="insight" aria-live="polite"></div><p id="peak"></p>
 </section>
+<section class="card"><h2>Through the years</h2>
+<p id="historical" aria-live="polite"></p><div id="series"></div>
+<label>Explore a year <input type="range" id="cursor" min="1901" max="2015" value="2015"></label>
+<output id="anomaly"></output></section>
+
 <div class="grid">
 <section class="card"><small>EXPERIMENTAL</small><h2>Model comparison</h2>
 <p id="target"></p>

@@ -87,6 +87,7 @@ function explorer(){
     text("compare",title(compare));
     $("legend").replaceChildren(...[region,compare].map(k=>node("span",title(k))));
     bars("chart",[region,compare],index,i=>{index=i;render()});
+    window.dispatchEvent(new CustomEvent("historyChoice",{detail:{region,index,label:title(region)+" · "+months[index],average:regions[region][index]}}));
     const a=regions[region][index], b=regions[compare][index];
     text("insight",months[index]+" · "+title(region)+" "+a+" mm vs "+title(compare)+" "+b+" mm. Difference: "+Math.abs(a-b).toFixed(1)+" mm.");
     const peak=Math.max(...regions[region]);
