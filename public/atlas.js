@@ -183,7 +183,7 @@ function forecast(){
     text("city",city);
     pins();
     const region=cities[city];
-    text("local",title(region));
+    if(!point) text("local",title(region));
     function preview(i){
       text("usual",months[i]+" typically brings "+regions[region][i]+" mm across this region (1986–2015). Select a month to explore.");
       bars("mini",[region],i,preview);
